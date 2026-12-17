@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alldock</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="dock.css">
+</head>
+<body>
+  <div class="app" id="app" tabindex="-1">
+    <section class="view" id="home" aria-label="Schnelleinstellungen">
+      <div class="scroll home">
+        <div id="media"></div>
+        <div class="big" id="big"></div>
+        <div class="small" id="small"></div>
+        <div class="levels">
+          <div class="level" data-level="brightness"></div>
+          <div class="level" data-level="volume"></div>
+          <button class="output" id="output" data-view="sound"></button>
+        </div>
+      </div>
+      <footer class="foot">
+        <button class="foot-btn" id="battery" data-open="power" title="Energieeinstellungen öffnen"></button>
+        <div class="foot-right">
+          <button class="icon-btn" data-run="lock" id="lock" aria-label="Sperren" title="Sperren"></button>
+          <button class="icon-btn" data-view="settings" id="open-settings" aria-label="Einstellungen" title="Einstellungen (Strg+,)"></button>
+        </div>
+      </footer>
+    </section>
+
+    <section class="view" id="wifi" hidden aria-label="WLAN">
+      <header class="bar back">
+        <button class="icon-btn" data-back aria-label="Zurück" title="Zurück (Esc)"></button>
+        <h1>WLAN</h1>
+        <div class="bar-actions">
+          <button class="switch" data-switch="wifi" role="switch" aria-checked="false" aria-label="WLAN" title="WLAN ein oder aus"></button>
+        </div>
+      </header>
+      <div class="scroll" id="wifi-body"></div>
+      <footer class="foot">
+        <button class="foot-btn" id="wifi-scan"></button>
+        <button class="foot-btn" data-open="wifi" title="WLAN-Einstellungen von Windows öffnen"><span>Windows-Einstellungen</span><span class="i i-external" aria-hidden="true">&#xe8a7;</span></button>
+      </footer>
+    </section>
+
+    <section class="view" id="main" hidden aria-label="Bluetooth-Geräte">
+      <header class="bar back">
+        <button class="icon-btn" data-back aria-label="Zurück" title="Zurück (Esc)"></button>
+        <h1>Bluetooth</h1>
+        <div class="bar-actions">
+          <button class="switch" id="radio" role="switch" aria-checked="false" aria-label="Bluetooth" title="Bluetooth ein oder aus"></button>
+        </div>
+      </header>
+      <div class="scroll" id="scroll">
+        <div id="notice"></div>
+        <div class="tiles" id="tiles" role="list" aria-label="Verbunden"></div>
+        <div id="lists"></div>
+      </div>
+      <footer class="foot">
+        <button class="foot-btn" id="add"></button>
+        <button class="foot-btn quiet" id="windows" title="Bluetooth-Einstellungen von Windows öffnen"></button>
+      </footer>
+    </section>
+
+    <section class="view" id="sound" hidden aria-label="Ton">
+      <header class="bar back">
+        <button class="icon-btn" data-back aria-label="Zurück" title="Zurück (Esc)"></button>
+        <h1>Ton</h1>
+      </header>
+      <div class="scroll">
+        <div class="pad"><div class="level" data-level="volume"></div></div>
+        <div id="outputs"></div>
+        <div id="apps"></div>
+        <div id="inputs"></div>
+      </div>
+      <footer class="foot end">
+        <button class="foot-btn" data-open="sound" title="Soundeinstellungen von Windows öffnen"><span>Windows-Einstellungen</span><span class="i i-external" aria-hidden="true">&#xe8a7;</span></button>
+      </footer>
+    </section>
+
+    <section class="view" id="saver" hidden aria-label="Bildschirmschoner">
+      <header class="bar back">
+        <button class="icon-btn" data-back aria-label="Zurück" title="Zurück (Esc)"></button>
+        <h1>Bildschirmschoner</h1>
+        <div class="bar-actions">
+          <button class="switch" data-switch="saver" role="switch" aria-checked="false" aria-label="Bildschirmschoner" title="Bildschirmschoner ein oder aus"></button>
+        </div>
+      </header>
+      <div class="saver-body" id="saver-body">
+        <div class="set" id="none" hidden>
+          <div class="set-text"><div>Keiner ausgewählt</div><div class="set-sub">Ohne Auswahl startet Windows keinen.</div></div>
+          <button class="btn" data-open="saver">Auswählen</button>
+        </div>
+        <div class="times" id="times" role="radiogroup" aria-label="Start nach"></div>
+        <div class="set" id="custom">
+          <label class="set-text" for="value">Eigene Zeit</label>
+          <input class="field num" id="value" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false">
+          <div class="seg text" id="unit" role="radiogroup" aria-label="Einheit">
+            <button role="radio" data-unit="1">Sek.</button>
+            <button role="radio" data-unit="60">Min.</button>
+          </div>
+        </div>
+        <div class="err-line" id="err" role="alert" hidden></div>
+      </div>
+      <footer class="foot">
+        <button class="foot-btn" data-run="saver"><span class="i" aria-hidden="true">&#xe708;</span><span>Jetzt starten</span></button>
+        <button class="foot-btn" data-open="saver" title="Bildschirmschoner-Dialog von Windows öffnen"><span>Windows-Einstellungen</span><span class="i i-external" aria-hidden="true">&#xe8a7;</span></button>
+      </footer>
+    </section>
+
+    <section class="view" id="settings" hidden aria-label="Einstellungen">
+      <header class="bar back">
+        <button class="icon-btn" data-back aria-label="Zurück" title="Zurück (Esc)"></button>
+        <h1>Einstellungen</h1>
+      </header>
+      <div class="scroll" id="settings-body"></div>
+    </section>
+
+    <div class="menu" id="menu" role="menu" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <script src="icons.js"></script>
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+  <script src="dock.js"></script>
+</body>
+</html>

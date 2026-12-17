@@ -1,0 +1,328 @@
+/* Startseite, WLAN, Ton und Bildschirmtimer. Farben, Knöpfe und Karten kommen aus app.css (Bluedock). */
+
+.home { padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.home > div:empty { display: none; }
+.pad { padding: 0 6px 8px; }
+.foot-right { display: flex; gap: 2px; }
+.foot.end { justify-content: flex-end; }
+.sub { color: var(--text-2); font: 12px/16px var(--font-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.err-line { padding: 2px 4px 0; color: var(--critical); font: 12px/16px var(--font-small); }
+.err-line[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- Musik: das Titelbild trägt die Karte */
+
+.media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: #33363c;
+  color: #fff;
+  isolation: isolate;
+  padding: 12px;
+}
+.media-bg {
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) saturate(1.5) brightness(0.42);
+  transition: opacity 0.4s;
+}
+/* Helle Titelbilder: die Schrift braucht immer dunklen Grund. */
+.media::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.3); }
+.media-top { display: flex; gap: 12px; align-items: center; }
+.media-cover {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  flex: none;
+  background: rgba(255, 255, 255, 0.12) center / cover;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+}
+.media-cover .i { font-size: 24px; opacity: 0.7; }
+.media-text { flex: 1; min-width: 0; }
+.media-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 20px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.72);
+  font: 12px/16px var(--font-small);
+}
+button.media-app { padding: 0 6px; margin-left: -6px; }
+button.media-app:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.media-app .i { font-size: 10px; }
+.media-title { font: 600 14px/20px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.media-artist { color: rgba(255, 255, 255, 0.78); font: 12px/16px var(--font-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.media-ctl { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.media-btn { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; flex: none; transition: background var(--fast), transform 0.12s; }
+.media-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.media-btn:active:not(:disabled) { transform: scale(0.92); }
+.media-btn:disabled { opacity: 0.35; }
+.media-btn.play { background: #fff; color: #1b1b1b; }
+.media-btn.play:hover { background: rgba(255, 255, 255, 0.88); }
+.media :focus-visible { outline-color: #fff; }
+.media-time { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding-left: 6px; font: 12px/16px var(--font-small); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.78); }
+.seek { --p: 0%; appearance: none; flex: 1; min-width: 0; height: 20px; margin: 0; background: transparent; cursor: default; }
+.seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--p), rgba(255, 255, 255, 0.28) var(--p)); }
+.seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; transform: scale(0); transition: transform 0.12s; }
+.seek:hover::-webkit-slider-thumb, .seek:focus-visible::-webkit-slider-thumb { transform: none; }
+.seek:disabled { pointer-events: none; }
+
+/* ---------------------------------------------------------------- Kacheln: der farbige Kreis heißt „an“ */
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  flex: none;
+  background: var(--ctrl-hover);
+  color: var(--text-1);
+  transition: background 0.16s, color 0.16s, transform 0.12s;
+}
+html[data-theme="light"] .dot { background: rgba(0, 0, 0, 0.06); }
+html .on > .dot, html .dot.on { background: var(--accent); color: var(--on-accent); }
+html button.dot:hover { background: var(--text-4); }
+html button.dot.on:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text-1)); }
+button.dot:active, .sm-tile:active > .dot { transform: scale(0.92); }
+.busy > .dot { opacity: 0.5; }
+
+.big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.big-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 60px;
+  padding-left: 10px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-stroke);
+  background: var(--card);
+  transition: background var(--fast);
+}
+/* Die Kachel reagiert als Ganzes; nur der Kreis ist ein eigener Schalter und liegt darüber. */
+.big-tile:hover { background: var(--card-hover); }
+.big-tile:has(.big-open:active) { background: var(--ctrl-press); }
+.big-tile:has(.big-open:focus-visible) { outline: 2px solid var(--focus-outer); outline-offset: 1px; }
+.big-tile > .dot { z-index: 1; }
+.big-open {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 7px 0 8px;
+  margin: 0;
+  text-align: left;
+}
+.big-open::after { content: ""; position: absolute; inset: 0; }
+.big-open:focus-visible { outline: none; box-shadow: none; }
+.big-open > .i { font-size: 10px; color: var(--text-3); }
+.big-text { flex: 1; min-width: 0; }
+.big-text > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.big-text .sub { display: flex; align-items: center; gap: 4px; }
+.big-text .sub .i { font-size: 13px; }
+
+.small { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sm-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 4px 9px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-stroke);
+  background: var(--card);
+  font: 12px/16px var(--font-small);
+  transition: background var(--fast);
+}
+.sm-tile:hover { background: var(--card-hover); }
+.sm-tile .dot { margin-bottom: 6px; }
+.sm-tile > span:not(.dot) { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-tile .val { color: var(--text-2); }
+
+/* ---------------------------------------------------------------- Breite Regler: überall greifbar, Mausrad geht auch */
+
+.levels { display: flex; flex-direction: column; gap: 8px; }
+.level {
+  --p: 0;
+  --ic: 46px;
+  position: relative;
+  height: 44px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-stroke);
+  background: var(--card);
+  overflow: hidden;
+}
+.level[hidden] { display: none; }
+.level-fill {
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  width: calc(var(--ic) + (100% - var(--ic)) * var(--p) / 100 + 1px);
+  background: var(--accent);
+  transition: background 0.16s;
+}
+/* Griffkante */
+.level-fill::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--on-accent);
+  opacity: 0.35;
+}
+.level.muted .level-fill { background: var(--text-4); }
+.level-icon { position: absolute; left: 0; top: 0; width: 40px; height: 100%; display: grid; place-items: center; color: var(--on-accent); z-index: 2; }
+.level.muted .level-icon { color: var(--text-1); }
+.level-icon .i { font-size: 18px; }
+button.level-icon:active .i { transform: scale(0.9); }
+.level-val { position: absolute; right: 14px; top: 0; height: 100%; display: flex; align-items: center; color: var(--text-2); font-variant-numeric: tabular-nums; pointer-events: none; }
+.level.over .level-val { color: var(--on-accent); right: 18px; }
+.level.over.muted .level-val { color: var(--text-1); }
+.level input {
+  position: absolute;
+  left: var(--ic);
+  top: 0;
+  width: calc(100% - var(--ic));
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: default;
+}
+.level input::-webkit-slider-thumb { appearance: none; width: 2px; height: 44px; }
+.level:has(input:focus-visible) { outline: 2px solid var(--focus-outer); outline-offset: 1px; }
+
+.output {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px 0 12px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-stroke);
+  background: var(--card);
+  text-align: left;
+  transition: background var(--fast);
+}
+.output:hover { background: var(--card-hover); }
+.output > .i:first-child { font-size: 18px; width: 18px; }
+.output .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.output > .i:last-child { font-size: 10px; color: var(--text-3); }
+
+#battery .i-battery { font-size: 18px; width: 20px; }
+#battery.low .i-battery { color: var(--caution); }
+#battery.crit .i-battery { color: var(--critical); }
+#battery .sub { color: var(--text-2); }
+
+/* ---------------------------------------------------------------- Listen: WLAN, Geräte, Apps */
+
+.lhead { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 4px 10px 2px; font: 600 14px/20px var(--font); }
+.items { display: flex; flex-direction: column; gap: 2px; padding: 0 6px 8px; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px 6px 12px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background var(--fast);
+}
+button.item:hover, .item.click:hover { background: var(--subtle-hover); }
+button.item:active { background: var(--subtle-press); }
+.item.cur { background: var(--card); box-shadow: inset 0 0 0 1px var(--card-stroke); }
+.item > .i { font-size: 18px; width: 20px; }
+.item.cur > .i:first-child { color: var(--accent-text); }
+.item .i-check { font-size: 14px; color: var(--accent-text); }
+.item-text { flex: 1; min-width: 0; }
+.item-text > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .sub.err { color: var(--critical); }
+.sig { position: relative; }
+.sig::before { content: "\e701"; opacity: 0.28; position: absolute; inset: 0; display: grid; place-items: center; }
+.net { border-radius: 12px; }
+.net.open { background: var(--card); box-shadow: inset 0 0 0 1px var(--card-stroke); }
+.net-form { display: flex; gap: 8px; padding: 2px 12px 12px 44px; }
+.net-form .field { flex: 1; min-width: 0; text-align: left; }
+
+.field {
+  width: 60px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--stroke);
+  border-bottom-color: var(--strong);
+  border-radius: var(--r-ctrl);
+  background: var(--ctrl);
+  color: var(--text-1);
+  font: inherit;
+  user-select: text;
+}
+.field.num { text-align: right; }
+.field::placeholder { color: var(--text-3); }
+.field:focus { background: var(--surface); border-bottom: 2px solid var(--accent); outline: none; box-shadow: none; }
+
+.mix { display: flex; align-items: center; gap: 12px; padding: 4px 12px 6px 12px; min-height: 48px; }
+.mix-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; position: relative; }
+.mix-icon:hover { background: var(--subtle-hover); }
+.mix-icon img { width: 20px; height: 20px; }
+.mix-icon .i { font-size: 18px; }
+.mix.muted .mix-icon img { opacity: 0.35; filter: grayscale(1); }
+.mix.muted .mix-icon img + .i { display: grid; }
+.mix-icon img + .i { display: none; position: absolute; font-size: 14px; }
+.mix-body { flex: 1; min-width: 0; }
+.mix-name { display: flex; justify-content: space-between; gap: 8px; font: 12px/16px var(--font-small); }
+.mix-name span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mix-name .num { color: var(--text-2); }
+.thin { --p: 50%; appearance: none; display: block; width: 100%; height: 20px; margin: 0; background: transparent; cursor: default; }
+.thin::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--text-4) var(--p)); }
+.thin::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; border: 4px solid var(--surface); background: var(--accent); box-shadow: 0 0 0 1px var(--stroke-bottom); }
+.mix.muted .thin { opacity: 0.45; }
+
+/* ---------------------------------------------------------------- Bildschirmtimer (aus Ruhedock) */
+
+.saver-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; transition: opacity 0.2s; }
+.time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 68px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-stroke);
+  background: var(--card);
+  transition: background var(--fast);
+}
+.time b { font: 600 20px/26px "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.time span { color: var(--text-2); font: 12px/16px var(--font-small); }
+.time:hover { background: var(--card-hover); }
+.time:active { background: var(--ctrl-press); }
+.time[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
+.time[aria-checked="true"] span { color: inherit; opacity: 0.8; }
+.time[aria-checked="true"]:hover { background: color-mix(in srgb, var(--accent) 90%, transparent); }
+#custom { min-height: 56px; padding: 8px 12px 8px 16px; gap: 8px; }
+.set[hidden] { display: none; }
+.off .times, .off #custom { opacity: 0.45; }
+.off .times:hover, .off .times:focus-within, .off #custom:hover, .off #custom:focus-within { opacity: 1; }
+.seg.text { display: flex; }
+.seg.text button { height: 26px; padding: 0 10px; border-radius: 6px; transition: background var(--fast); }
+.seg.text button:hover { background: var(--subtle-hover); }
+.seg.text button[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
+
+@media (forced-colors: active) {
+  .big-tile, .sm-tile, .level, .output, .time { border: 1px solid CanvasText; }
+  .on > .dot, .dot.on, .level-fill { background: Highlight; }
+}
